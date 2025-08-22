@@ -1,0 +1,124 @@
+# 戒短影音（Digital Detox）App｜功能架構與開發藍圖
+
+> 目標：在 2–4 週內做出可上架 TestFlight/內測的 MVP，驗證「30 天不刷短影音挑戰」的留存與分享率。
+
+---
+
+## 1) 產品定位與北極星指標
+
+* **定位**：行為改變工具 + 社群挑戰平台，幫助使用者降低 TikTok/YouTube Shorts/Reels 的使用時間，重獲專注與生活品質。
+* **北極星指標（NSM）**：連續打卡天數≥7 天的使用者佔比（Week 2 Retention）。
+* **次級指標**：D1/D7 留存、挑戰完成率、螢幕時間減少比例、UGC 分享率。
+
+---
+
+## 2) 核心用戶旅程（Core Loop）
+
+1. 設定目標 → 每日短影音上限 + 挑戰天數
+2. 偵測/記錄 → 系統 API 取得螢幕時間或 Accessibility 偵測前台 App
+3. 觸發介入 → 達上限彈出替代任務/緊急按鈕
+4. 打卡與回饋 → 完成替代任務 → 增加連勝天數 → 排行榜更新
+5. 社群擴散 → 分享「今日節省時間」動態卡片
+
+---
+
+## 3) MVP 功能清單（2–4 週）
+
+* **目標設定**：每日上限、挑戰天數
+* **使用時間追蹤**：
+
+  * iOS：Screen Time API
+  * Android：UsageStatsManager + AccessibilityService
+* **介入卡**：達上限彈出卡片 + 倒數計時
+* **打卡系統**：日曆視圖顯示連勝
+* **排行榜**：邀請碼入群
+* **分享卡**：動態生成卡片（節省時間/連勝天數）
+* **AI 教練 V0**：固定提示語庫 + 規則回饋
+* **分析儀表**：今日/本週螢幕時間
+
+---
+
+## 4) 系統架構
+
+```
+Client (React Native / Flutter)
+ ├─ Screen Time / UsageStats hooks
+ ├─ Timer & Interventions
+ ├─ Share Card Generator
+ └─ Local DB (SQLite/Room/CoreData)
+
+Backend (Supabase/Firebase 或 FastAPI/Node)
+ ├─ Auth
+ ├─ Goals/Progress API
+ ├─ Leaderboard & Groups
+ ├─ Analytics Ingest
+ └─ AI Coach Engine
+
+Storage
+ ├─ PostgreSQL / Firestore
+ ├─ Object Storage (S3/Supabase/Firebase)
+ └─ Redis（可選）
+```
+
+---
+
+## 5) 資料庫結構（範例）
+
+```sql
+users(id, email, name, auth_provider, created_at)
+goals(id, user_id, daily_limit_minutes, challenge_days, start_date, status)
+usage_snapshots(id, user_id, platform, app_id, minutes, collected_at)
+checkins(id, user_id, date, minutes_saved, alt_activity, streak)
+groups(id, name, invite_code, created_by)
+group_members(user_id, group_id, joined_at)
+leaderboards(group_id, date, user_id, score)
+```
+
+---
+
+## 6) AI 教練（V0 規則 → V1 LLM）
+
+* **V0**：固定規則 + 提示語庫
+* **V1**：雲端 LLM 個人化建議 + RAG（行為科學資料庫）
+
+---
+
+## 7) 遊戲化設計
+
+* **連勝與復活卡**
+* **徽章系統**（7/14/30 天、節省時間達標）
+* **替代任務庫**（閱讀、健身、冥想）
+
+---
+
+## 8) 雲端資料庫與成本估算
+
+* **Supabase**：10,000 MAU 約 25\~100 美元/月
+* **Firebase**：10,000 MAU 約 50\~150 美元/月
+* **Neon.tech**：10,000 MAU 約 30\~80 美元/月
+* **PlanetScale**：10,000 MAU 幾乎免費（視查詢量）
+
+**自動升級邏輯**：
+
+* MAU < 5,000：免費層足夠
+* MAU \~ 10,000：Pro 層穩定
+* MAU > 50,000：需優化 API 或升 Enterprise
+
+---
+
+## 9) 開發計畫（Scrum 2–4 週）
+
+* Week 1：前端骨架 + 後端基礎 + DB schema
+* Week 2：追蹤功能 + 介入卡 + 分享卡
+* Week 3：排行榜 + 分析 + 上架準備
+* Week 4：AI 教練 V0 + 測試
+
+---
+
+## 10) Cursor AI 開發前準備
+
+* 完整功能清單與用戶流程
+* 資料庫 schema
+* UI 草圖（Figma/圖片）
+* 雲端帳號與 API Key
+* 上架所需素材與文件
