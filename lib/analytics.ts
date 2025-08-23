@@ -211,3 +211,4 @@ export const trackError = (error: Error, context?: Record<string, any>) =>
 export const trackPerformance = (metric: string, value: number, properties?: Record<string, any>) => 
   analytics.trackPerformance(metric, value, properties);
 
+

@@ -130,3 +130,4 @@ CREATE TRIGGER trigger_update_leaderboard
 -- 完成！所有 RLS 政策已設定完成
 -- 請確保在 Supabase 專案設定中啟用 RLS 功能
 
+
